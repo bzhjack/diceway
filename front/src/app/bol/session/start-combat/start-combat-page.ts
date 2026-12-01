@@ -564,6 +564,25 @@ export class StartCombatPageComponent {
   }
 
   /** Un chevron fait défiler la rangée d'une carte, vers la gauche (-1) ou la droite (+1). */
+  /** Quand la molette a fait passer une carte pour la dernière fois : un pavé tactile envoie des dizaines de petits coups par geste. */
+  private dernierCoupDeMolette = 0;
+
+  /** La molette, le curseur sur les cartes : quand elles débordent, elle les fait défiler de gauche à droite, une carte par cran, au lieu de
+   * faire monter ou descendre la page. Un geste de côté (pavé tactile) garde son défilement naturel. */
+  protected defilerALaMolette(event: WheelEvent): void {
+    const rangee = this.cartes()?.nativeElement;
+    if (!rangee || rangee.scrollWidth <= rangee.clientWidth + 1 || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+      return;
+    }
+    event.preventDefault();
+    const maintenant = Date.now();
+    if (maintenant - this.dernierCoupDeMolette < 200) {
+      return;
+    }
+    this.dernierCoupDeMolette = maintenant;
+    this.defilerCartes(event.deltaY > 0 ? 1 : -1);
+  }
+
   protected defilerCartes(sens: -1 | 1): void {
     const rangee = this.cartes()?.nativeElement;
     const carte = rangee?.querySelector<HTMLElement>('.scd-carte');

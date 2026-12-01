@@ -165,7 +165,7 @@
           <button mat-icon-button type="button" class="scd-caret scd-caret--gauche" aria-label="Héros précédents" [disabled]="!peutGauche()" (click)="defilerCartes(-1)">
             <mat-icon>chevron_left</mat-icon>
           </button>
-          <ol class="scd-cartes" #cartes aria-label="Jets de réaction des héros" (scroll)="mesurerCartes()">
+          <ol class="scd-cartes" #cartes aria-label="Jets de réaction des héros" (scroll)="mesurerCartes()" (wheel)="defilerALaMolette($event)">
             @for (card of heroCards(); track card.hero.pivotId) {
               <li [class]="'scd-carte scd-carte--' + (card.hero.resultat ?? 'attente')" [class.scd-carte--out]="card.excluded">
                 <!-- La tête de la carte : le portrait (qui ouvre la fiche), et posés dessus ce qu'il faut, le verdict en tampon, les boutons, le nom -->

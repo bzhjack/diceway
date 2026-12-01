@@ -231,6 +231,28 @@ describe('StartCombatPageComponent', () => {
     expect(element.querySelector('.scd-sceau')).toBeNull();
   });
 
+  it('la molette fait défiler les cartes de côté quand elles débordent, une carte par cran', async () => {
+    await rendre(session());
+    const rangee = element.querySelector<HTMLElement>('.scd-cartes')!;
+    const decalages: number[] = [];
+    rangee.scrollBy = ((options: ScrollToOptions) => decalages.push(options.left ?? 0)) as typeof rangee.scrollBy;
+    const molette = (deltaY: number) => {
+      const event = new WheelEvent('wheel', {deltaY, cancelable: true, bubbles: true});
+      rangee.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    // Rien ne déborde : la molette garde son effet ordinaire.
+    expect(molette(100)).toBe(false);
+    expect(decalages).toEqual([]);
+
+    Object.defineProperty(rangee, 'scrollWidth', {configurable: true, value: 2000});
+    Object.defineProperty(rangee, 'clientWidth', {configurable: true, value: 1000});
+    expect(molette(100)).toBe(true);
+    expect(decalages).toHaveLength(1);
+    expect(decalages[0]).toBeGreaterThan(0);
+  });
+
   it('ne démarre pas sans adversaire', async () => {
     await rendre(session({pnjs: []}));
 
